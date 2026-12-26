@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-780 0 1320 240" preserveAspectRatio="xMaxYMid slice"><rect x="-780" width="1320" height="240" fill="#8fe1fa"/><circle cx="411" cy="47" r="38" fill="#fff6c1"/><path fill="#4299b7" d="M-780 240V140Q-200 30 0 166Q129 42 310 133T540 80V240H-780Z"/><path fill="#03bdd6" d="M-780 154H540V240H-780Z"/><path fill="#fff" d="M168 171h55l-55-64zM162 125v46h-33z"/><path fill="#256b86" d="M129 175h94l-16 12h-64Z"/><path stroke="#fff" stroke-width="4" d="M90 197h89m35-8h32m204-14h68"/><path d="M50 240Q350 90 540 180V240" fill="#ffde98"/>
+<g fill="#076875"><path d="M425 178l33-103 32 103M457 181l45-141 38 141M227 161l27-82 29 82"/></g>
+<path fill="#fff4dd" d="M290 162V89l42-46 43 46v73"/><path fill="#edb28a" d="M375 162V89h52v73"/><path fill="#078cc1" d="M270 96l62-63h63l48 63h-72l-39-45-42 45"/>
+<g fill="#fabc3e"><circle cx="332" cy="84" r="10"/><path d="M303 113h18v23h-18zm82 0h24v23h-24z"/></g><path fill="#078cc1" d="M336 162v-36a12 12 0 0 1 24 0v36"/>
+<path fill="#fff5c3" d="M332 162Q247 181 327 196T255 240h101q96-38 2-52t6-26"/>
+<path fill="#197478" d="M-780 240V200Q-110 145 0 240Q112 148 246 240M378 240Q496 171 540 204V240"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-780 0 1320 240" preserveAspectRatio="xMaxYMid slice"><rect x="-780" width="1320" height="240" fill="#ffcf98"/><circle cx="411" cy="47" r="38" fill="#fff6c1"/><path fill="#4299b7" d="M-780 240V140Q-200 30 0 166Q129 42 310 133T540 80V240H-780Z"/><path fill="#2e8e94" d="M-780 154H540V240H-780Z"/><path d="M160 186l14-83h36l12 83" fill="#fff7db"/><path d="M158 106l34-29 34 29" fill="#a63726"/><path d="M146 75l92 65m-16-77-61 90" stroke="#92542c" stroke-width="11"/><path d="M50 240Q350 90 540 180V240" fill="#aacb56"/>
+<g fill="#076875"><path d="M425 178l33-103 32 103M457 181l45-141 38 141M227 161l27-82 29 82"/></g>
+<path fill="#fff4dd" d="M290 162V89l42-46 43 46v73"/><path fill="#edb28a" d="M375 162V89h52v73"/><path fill="#bc593c" d="M270 96l62-63h63l48 63h-72l-39-45-42 45"/>
+<g fill="#fabc3e"><circle cx="332" cy="84" r="10"/><path d="M303 113h18v23h-18zm82 0h24v23h-24z"/></g><path fill="#bc593c" d="M336 162v-36a12 12 0 0 1 24 0v36"/>
+<path fill="#fff5c3" d="M332 162Q247 181 327 196T255 240h101q96-38 2-52t6-26"/>
+<path fill="#197478" d="M-780 240V200Q-110 145 0 240Q112 148 246 240M378 240Q496 171 540 204V240"/>
+</svg>

@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+body{--bg:#f6f5fb;--paper:white;--ink:#272242;--muted:#716d85;--line:#e6e3ef;--brand:#6850ce;--soft:#efeafd;margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",sans-serif}
+body.dark{--bg:#181723;--paper:#252436;--ink:#f4f1ff;--muted:#bcb6d3;--line:#403d56;--brand:#8066dc;--soft:#41375e;color-scheme:dark}
+main{width:min(1020px,94%);margin:auto;padding-bottom:70px}
+header,.row,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{height:86px}.push,nav{margin-left:auto}
+.logo{font:bold 29px Georgia;letter-spacing:-1px}.logo i{color:#9574f6;margin-right:8px}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--paper);min-width:0;max-width:100%}
+button{cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+button:hover{border-color:#a28bfb;filter:brightness(.96)}button:active{transform:translateY(1px)}
+.primary{background:var(--brand);color:white;border-color:transparent}.flat{background:transparent;border-color:transparent}.tiny{padding:5px 10px;font-size:14px}.danger{color:#dc5368}
+img.avatar{width:36px;border-radius:50%}nav button{padding:5px 12px}
+h1,h2,h3,p{margin:0}h1{font: bold clamp(30px,4.5vw,47px)/1.1 Georgia;letter-spacing:-1px}h2{font-size:23px}h3{font-size:18px}
+small,.muted,label{color:var(--muted)}small,label{font-size:13px;font-weight:600}
+.hero{background:#e2dbff url(hills.svg) right bottom/auto 100% no-repeat;border-radius:26px;padding:36px;color:#31265a}
+.hero p{margin:12px 0 22px;max-width:52%}.hero .primary{background:#6144c1}
+.section{margin:28px 0 16px}
+article,.box,dialog{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:0 6px 24px #34216805;padding:21px;margin:14px 0;overflow-wrap:anywhere}
+.empty{text-align:center;padding:45px 16px}.empty b{display:block;font-size:36px;color:#9675e5}
+.grow{flex:1;min-width:110px;text-align:left;overflow-wrap:anywhere}
+.track{height:7px;background:var(--line);border-radius:10px;overflow:hidden;margin:12px 0}.track div{height:100%;background:var(--brand)}
+.gen{border-top:1px solid var(--line);padding:10px 0}.handle{cursor:grab;color:var(--muted);touch-action:none;padding:8px;font-size:20px}.over{box-shadow:0 -3px #9473ff}
+.dot{width:15px;height:15px;border-radius:6px;display:inline-block;flex:none}
+.card{border-radius:18px;background:var(--bg);border-top:8px solid var(--accent);padding:22px;margin:12px 0;overflow-wrap:anywhere}
+.card p,.task{white-space:pre-wrap}.card h3{margin:20px 0 9px}.portrait{width:132px;height:148px;border-radius:15px;background-size:cover;background-position:center;display:grid;place-items:center;font-size:46px;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px;margin:16px 0}
+.field,.task{border-radius:12px;background:var(--paper);padding:12px;min-width:0}.task{margin:5px 0;cursor:pointer;flex-wrap:nowrap}.done{text-decoration:line-through;color:var(--muted)}
+.check{width:22px;height:22px;border-radius:7px;border:2px solid var(--accent);display:grid;place-content:center;flex:none}.done .check{background:var(--accent);color:var(--ink)}
+dialog{margin:auto;width:min(760px,96%);color:inherit;padding:26px;max-height:92vh}dialog::backdrop{background:#15112d77;backdrop-filter:blur(4px)}
+input:not([type=color]),textarea,select{width:100%;background:var(--bg)}textarea{resize:vertical;min-height:74px}input[type=color]{height:46px;width:75px;padding:4px}
+label{display:block;margin:10px 0 4px}footer{margin-top:20px}dialog h3{margin-top:18px}
+.welcome{max-width:580px;margin:4vh auto}.welcome .hero{height:170px;background-size:auto 100%}.welcome article{margin-top:-22px;position:relative;padding:30px}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.faces img{width:100%;max-width:76px}.faces button{padding:6px}.chosen{outline:3px solid #9777f6;background:var(--soft)}
+aside{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#342954;color:white;border-radius:15px;padding:12px 20px;z-index:5}
+@media(max-width:760px){.hero{background-size:auto 52%;padding:22px}.hero p{max-width:100%;margin-bottom:70px}.welcome .hero{background-size:auto 85%}article,dialog,.card{padding:14px}header{height:auto;padding:14px 0}.row{gap:6px}.gen>.row>.grow{flex-basis:65%}.portrait{width:95px;height:112px}nav{gap:4px}.tiny{padding:6px}}
