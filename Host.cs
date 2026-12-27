@@ -38,6 +38,31 @@ partial class Host : Form {
  static readonly string DataDir=Path.Combine(Root,"SimChallenge","Data");
  static readonly string Library=Path.Combine(DataDir,"library.json");
  static readonly string Legacy=Path.Combine(Root,"LumaDynasty");
+ static readonly string Exports=Path.Combine(Legacy,"Challenges");
+ readonly System.Collections.Generic.Dictionary<string,string> exportedPaths=new System.Collections.Generic.Dictionary<string,string>();
+ void ExportChallenge(string message){
+  int end=message.IndexOf('\n',9);
+  string id=Guid.ParseExact(message.Substring(9,end-9),"D").ToString("N");
+  int start=message.IndexOf('\n',end+1);
+  string title=message.Substring(end+1,start-end-1);
+  foreach(char c in Path.GetInvalidFileNameChars())title=title.Replace(c,'_');
+  if(title.Length>80)title=title.Substring(0,Char.IsHighSurrogate(title[79])?79:80);
+  string raw=message.Substring(start+1);
+  Directory.CreateDirectory(Exports);
+  string suffix=" - "+id+".json";
+  var path=Path.Combine(Exports,"SC - "+title.Trim()+suffix);
+  if(raw.Length!=0){
+   string temp=Path.Combine(Exports,id+".tmp");
+   File.WriteAllText(temp,raw,new System.Text.UTF8Encoding(false));
+   if(File.Exists(path))File.Replace(temp,path,null);
+   else File.Move(temp,path);
+  }
+  string old;
+  if(exportedPaths.TryGetValue(id,out old)&&File.Exists(old)&&(raw.Length==0||!String.Equals(old,path,StringComparison.OrdinalIgnoreCase))){
+   if(File.ReadAllText(old).Contains("\"portableId\":\""+Guid.ParseExact(id,"N").ToString()+"\""))File.Delete(old);
+  }
+  if(raw.Length==0)exportedPaths.Remove(id);else exportedPaths[id]=path;
+ }
  static readonly string Recovery=Path.Combine(Root,"SimChallenge","RecoveryWebView");
  static void Log(string message){
   try{
@@ -120,6 +145,15 @@ partial class Host : Form {
     core.WebMessageReceived+=async (s,e)=>{
      if(e.Source!="https://luma.example/index.html")return;
      var a=e.TryGetWebMessageAsString();
+     if(a=="open-exports"||a.StartsWith("portable:")){
+      try{
+       if(a=="open-exports"){
+        Directory.CreateDirectory(Exports);
+        System.Diagnostics.Process.Start("explorer.exe","\""+Exports+"\"");
+       }else ExportChallenge(a);
+      }catch(Exception error){Log("Export "+error.GetType().Name);core.PostWebMessageAsString("export-error");}
+      return;
+     }
      if(a=="load-library"){
       core.PostWebMessageAsString("library:"+library);
       if(attempt==2)core.PostWebMessageAsString("recovery");

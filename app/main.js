@@ -11,8 +11,25 @@ const faces=['edaa8c','b3a5ef','72bea7','e789a7','79acd9','f0bb62','a0c773','a99
 const keys=['Черты характера','Жизненная цель','Навыки','Карьера','Предпочтения','Оккульт'], options=catalogs, groups=['Правила','Цели']
 let state={nick:'',face:0,dark:false,list:[]},db,ci=-1,gi=-1,draft,locks,counts,mode,toastTimer
 function toast(s){const a=$('aside');a.textContent=s;a.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>a.hidden=true,3500)}
+let exported=new Map()
+function syncChallenges(){
+ if(!window.chrome?.webview)return
+ const next=new Map()
+ let assigned=false
+ for(const c of state.list){
+  if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(c.portableId)||next.has(c.portableId)){
+   c.portableId=crypto.randomUUID();assigned=true
+  }
+  const raw=JSON.stringify(c)
+  next.set(c.portableId,raw)
+  if(exported.get(c.portableId)!==raw)send('portable:'+c.portableId+'\n'+c.title.replace(/[\r\n]/g,' ')+'\n'+raw)
+ }
+ for(const id of exported.keys())if(!next.has(id))send('portable:'+id+'\n\n')
+ exported=next
+ if(assigned)save()
+}
 function startLibrary(value){
- state=value||state;rememberGenres();purgeTrash();render()
+ state=value||state;rememberGenres();purgeTrash();syncChallenges();render()
  if(state.unfinished){
   const {challenge,index,value}=state.unfinished
   ci=challenge;render();startEditor(index,value)
@@ -35,6 +52,7 @@ function readLegacy(){
 if(window.chrome?.webview){
  window.chrome.webview.addEventListener('message',({data})=>{
   if(typeof data!=='string')return
+  if(data==='export-error'){exported.clear();toast('Не удалось обновить JSON в LumaDynasty. Проверьте доступ к папке и свободное место.')}
   if(data==='save-error')alert('Не удалось записать библиотеку на диск. Проверьте свободное место и экспортируйте челленджи в JSON.')
   if(data==='recovery')toast('Запущен режим восстановления WebView2')
   if(data.startsWith('library:')){
@@ -74,7 +92,7 @@ function render(){
  if(!state.nick)return profile()
  main.innerHTML='<header>'+btn('history',svg('M3 11a9 9 0 1 1 2.5 7M3 4v7h7M12 7v5l4 2')+'История удалённых','flat history')+'<nav>'+btn('theme',state.dark?'☀ Светлая':'☾ Тёмная','flat')+btn('profile','<img class="avatar" src="'+faces[state.face]+'">'+esc(state.nick),'')+'</nav></header>'+
  '<div class="hero"><h1>Мои династии</h1><p>Создавайте челленджи и отмечайте достижения каждого поколения.</p>'+btn('new','＋ Новый челлендж','primary')+'</div>'+
- '<div class="row section"><h2>Челленджи · '+state.list.length+'</h2>'+filterBtn()+btn('import','↥ Импорт JSON','')+'</div>'+
+ '<div class="row section"><h2>Челленджи · '+state.list.length+'</h2>'+filterBtn()+btn('folder',svg('M3 6V4H10L12 6H21V20H3ZM3 10H21')+'Автосохранения','')+btn('import','↥ Импорт JSON','')+'</div>'+
  (visible().map(({c,i})=>'<article class="'+(ci===i?'expanded':'collapsed')+'">'+row(btn('open '+i,chevron(ci===i)+esc(c.title)+(ci===i?'':summary(c)),'flat grow')+(ci===i?'':'<div class="compactProgress">'+progress(c.gens.flatMap(tasks))+'</div>')+btn('rename '+i,'Изменить')+btn('export '+i,'↓ JSON')+btn('remove '+i,'Удалить','tiny danger'))+(ci===i?progress(c.gens.flatMap(tasks)):'')+
  (ci!==i?'':meta(c)+c.gens.map((g,j)=>`<div class="gen" data-index="${j}"><div class="row"><span class="handle" title="Перетащите для сортировки">⠿</span>`+
  btn('expand '+j,'<span class="dot" style="background:'+g.color+'"></span>'+esc(g.num)+' · '+esc(g.name)+chevron(gi===j),'grow flat')+
@@ -139,5 +157,5 @@ function discard(){if(mode==='editor'){delete state.unfinished;mode='';save()}}
 dialog.oncancel=discard
 dialog.addEventListener('input',()=>{if(mode==='editor')save()})
 dialog.addEventListener('click',()=>setTimeout(()=>{if(mode==='editor')save()}))
-function commit(changed=ci){if(state.list[changed])state.list[changed].updated=Date.now();rememberGenres();delete state.unfinished;mode='';dialog.close();save();render()}
+function commit(changed=ci){if(state.list[changed])state.list[changed].updated=Date.now();rememberGenres();delete state.unfinished;mode='';dialog.close();save();syncChallenges();render()}
 

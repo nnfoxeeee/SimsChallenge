@@ -36,9 +36,22 @@ function validate(c){
  return c
 }
 $('#importer').onchange=async e=>{
- const file=e.target.files[0];if(!file)return
+ const files=Array.from(e.target.files);if(!files.length)return
  e.target.value=''
- try{const c=validate(JSON.parse(await file.text()));filters={...initialFilters};c.created=+c.created||Date.now();state.list.unshift(c);ci=0;gi=-1;commit();toast('Челлендж добавлен')}catch{alert('Выберите JSON, экспортированный из SimChallenge')}
+ const added=[],failed=[]
+ for(const file of files){
+  try{
+   const c=validate(JSON.parse(await file.text()))
+   delete c.portableId
+   c.created=+c.created||Date.now()
+   added.push(c)
+  }catch{failed.push(file.name)}
+ }
+ if(added.length){
+  filters={...initialFilters};state.list.unshift(...added);ci=0;gi=-1;commit()
+  toast('Добавлено челленджей — '+added.length)
+ }
+ if(failed.length)alert('Не удалось импортировать файлы:\n'+failed.join('\n'))
 }
 $('#photo').onchange=async e=>{
  const f=e.target.files[0];if(!f)return
@@ -69,6 +82,7 @@ document.onclick=e=>{
  case 'cancel':discard();return dialog.close()
  case 'yes':case 'ok':return accept()
  case 'import':return $('#importer').click()
+ case 'folder':exported.clear();syncChallenges();return send('open-exports')
  case 'export':return download(state.list[i].title+'.json',URL.createObjectURL(new Blob([JSON.stringify(state.list[i])],{type:'application/json'})))
  case 'png':return png(c.gens[gi])
  case 'new':case 'rename':

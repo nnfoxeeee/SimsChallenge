@@ -59,6 +59,9 @@ with sync_playwright() as p:
   assert len(im.crop((84,480,141,536)).getcolors(10000))>20
   t.evaluate('''async()=>{let dt=new DataTransfer();dt.items.add(new File([blobs.find(b=>b.type==="application/json")],"test.json"));importer.files=dt.files;await importer.onchange({target:importer})}''')
   assert t.evaluate('state.list.length')==2
+  folder=pathlib.Path(os.environ['TEMP'])/'SimChallengeTests'/profile/'LumaDynasty'/'Challenges'
+  t.wait_for_timeout(500)
+  assert len(list(folder.glob('*.json')))==2
   print(t.evaluate("""async()=>{
    const icons=catalogs.flatMap((xs,i)=>xs.map(x=>icon(i,x)))
    await Promise.all(icons.map(s=>{const el=document.createElement('span');el.innerHTML=s;return el.firstChild.decode()}))
@@ -93,6 +96,23 @@ with sync_playwright() as p:
   t.wait_for_timeout(1300)
   t.screenshot(path='night-preview.png')
   print('Import and history OK')
+  assert len(list(folder.glob('*.json')))==1
+  click('rename 0');t.fill('#title','Сад: весна / лето');click('ok')
+  t.wait_for_timeout(500)
+  files=list(folder.glob('*.json'))
+  assert len(files)==1 and 'весна' in files[0].name
+  import json
+  saved=json.loads(files[0].read_text('utf8'))
+  assert saved['gens'][0]['pic'].startswith('data:image/jpeg')
+  t.evaluate("send('close')");proc.wait(timeout=8);time.sleep(1)
+  profile=str(uuid.uuid4());d=tempfile.mkdtemp()
+  t=launch(p)
+  t.fill('#nick','Перенос');click('join')
+  t.set_input_files('#importer',[files[0],files[0]])
+  t.wait_for_function('state.list.length===2')
+  assert t.evaluate("state.list.every(c=>percent(c)===25 && c.gens[0].levels['Логика']===7)")
+  assert t.evaluate('state.list[0].portableId!==state.list[1].portableId')
+  print('Portable JSON OK')
  finally:
   proc.terminate()
 
