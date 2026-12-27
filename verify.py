@@ -1,9 +1,11 @@
-﻿import os,subprocess,time,tempfile,pathlib
+import os,subprocess,time,tempfile,pathlib
 from playwright.sync_api import sync_playwright
+import uuid
+profile=str(uuid.uuid4())
 d=tempfile.mkdtemp()
 def launch(p):
  global proc
- proc=subprocess.Popen(['SimChallenge/SimChallenge.exe'],env=dict(os.environ,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--remote-debugging-port=19877',WEBVIEW2_USER_DATA_FOLDER=d))
+ proc=subprocess.Popen(['SimChallenge/SimChallenge.exe','--test-profile',profile],env=dict(os.environ,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--remote-debugging-port=19877',WEBVIEW2_USER_DATA_FOLDER=d))
  time.sleep(2)
  b=p.chromium.connect_over_cdp('http://127.0.0.1:19877')
  page=b.contexts[0].pages[0]
@@ -38,11 +40,11 @@ with sync_playwright() as p:
   t.set_input_files('#photo',d+'/test.png');t.wait_for_selector('#preview img')
   for i in range(2):
    click('plus '+str(i));t.fill('#items'+str(i)+' textarea','Проверка')
-  t.evaluate("()=>new Promise(resolve=>{db.transaction('local','readonly').objectStore('local').get('data').onsuccess=()=>resolve(true)})");t.wait_for_timeout(600);proc.terminate();proc.wait();time.sleep(1)
+  t.wait_for_timeout(600);proc.terminate();proc.wait();time.sleep(1)
   t=launch(p);assert t.input_value('[data-key=name]')=='Мятное'
   click('ok');click('tick 0 0');click('copy 0');click('expand 0')
   print(t.evaluate('state.list[0].gens.length'))
-  t.evaluate("()=>new Promise(resolve=>{db.transaction('local','readonly').objectStore('local').get('data').onsuccess=()=>resolve(true)})");t.wait_for_timeout(600);proc.terminate();proc.wait();time.sleep(1)
+  t.wait_for_timeout(600);proc.terminate();proc.wait();time.sleep(1)
   t=launch(p);click('open 0');click('expand 0')
   assert t.locator('.done').count()==1
   assert 'Логика · ур. 7' in t.inner_text('.card') and 'Без работы' in t.inner_text('.card')

@@ -31,7 +31,9 @@
   lock(true);bar.value=0;label.textContent='Скачиваем обновление…'
   send('install')
  }
- bridge.addEventListener('message',({data:{status,detail,current}})=>{
+ bridge.addEventListener('message',({data})=>{
+  if(typeof data!=='object')return
+  const {status,detail,current}=data
   checking=false
   if(status==='available'){
    label.textContent='Доступна версия '+detail+' · Установлена '+current

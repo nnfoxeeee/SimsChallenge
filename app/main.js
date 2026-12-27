@@ -11,17 +11,42 @@ const faces=['edaa8c','b3a5ef','72bea7','e789a7','79acd9','f0bb62','a0c773','a99
 const keys=['Черты характера','Жизненная цель','Навыки','Карьера','Предпочтения','Оккульт'], options=catalogs, groups=['Правила','Цели']
 let state={nick:'',face:0,dark:false,list:[]},db,ci=-1,gi=-1,draft,locks,counts,mode,toastTimer
 function toast(s){const a=$('aside');a.textContent=s;a.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>a.hidden=true,3500)}
-let req=indexedDB.open('Luma',1)
-req.onupgradeneeded=()=>req.result.createObjectStore('local')
-req.onerror=()=>alert('Локальное хранилище недоступно')
-req.onsuccess=()=>{db=req.result;const read=db.transaction('local').objectStore('local').get('data')
- read.onsuccess=()=>{state=read.result||state;rememberGenres();purgeTrash();render()
+function startLibrary(value){
+ state=value||state;rememberGenres();purgeTrash();render()
  if(state.unfinished){
   const {challenge,index,value}=state.unfinished
   ci=challenge;render();startEditor(index,value)
  }
- }}
+}
+function readLegacy(){
+ const req=indexedDB.open('Luma',1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('local')
+ req.onerror=()=>alert('Локальное хранилище недоступно. Запустите SimChallenge с параметром --recover.')
+ req.onsuccess=()=>{
+  db=req.result
+  const read=db.transaction('local').objectStore('local').get('data')
+  read.onerror=req.onerror
+  read.onsuccess=()=>{
+   startLibrary(read.result)
+   if(read.result&&window.chrome?.webview)send('store:'+JSON.stringify(state))
+  }
+ }
+}
+if(window.chrome?.webview){
+ window.chrome.webview.addEventListener('message',({data})=>{
+  if(typeof data!=='string')return
+  if(data==='save-error')alert('Не удалось записать библиотеку на диск. Проверьте свободное место и экспортируйте челленджи в JSON.')
+  if(data==='recovery')toast('Запущен режим восстановления WebView2')
+  if(data.startsWith('library:')){
+   const raw=data.slice(8)
+   if(raw)startLibrary(JSON.parse(raw))
+   else readLegacy()
+  }
+ })
+ send('load-library')
+}else readLegacy()
 function save(){
+ if(window.chrome?.webview){send('store:'+JSON.stringify(state));return}
  const tx=db.transaction('local','readwrite')
  tx.onabort=()=>alert('Не удалось сохранить данные. Проверьте свободное место.')
  tx.objectStore('local').put(state,'data')

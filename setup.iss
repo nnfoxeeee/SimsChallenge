@@ -25,6 +25,7 @@ Name: desktopicon; Description: "Создать ярлык на рабочем �
 [Files]
 Source: "SimChallenge\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]
+Name: "{autoprograms}\SimChallenge — восстановление"; Filename: "{app}\SimChallenge.exe"; Parameters: "--recover"
 Name: "{autoprograms}\SimChallenge"; Filename: "{app}\SimChallenge.exe"
 Name: "{autodesktop}\SimChallenge"; Filename: "{app}\SimChallenge.exe"; Tasks: desktopicon
 [Run]
